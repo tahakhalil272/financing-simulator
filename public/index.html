@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#15382e">
+    <title>Household Ledger | Finance Simulator</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Household Ledger home"><span class="brand-mark" aria-hidden="true">H</span> Household Ledger</a>
+      <div id="session-actions" class="session-actions" hidden>
+        <span id="profile-name" class="profile-name"></span>
+        <span id="role-label" class="role-label"></span>
+        <button id="logout-button" class="button button-quiet" type="button">Sign out</button>
+      </div>
+    </header>
+    <main>
+      <section id="login-view" class="login-layout">
+        <div class="intro">
+          <p class="eyebrow">PERSONAL FINANCE, MADE CLEAR</p>
+          <h1>Your household finances,<br><em>in balance.</em></h1>
+          <p>Track wallets and activity with an auditable double-entry ledger.</p>
+        </div>
+        <form id="login-form" class="panel login-panel">
+          <h2>Sign in</h2>
+          <p class="muted">Use your household account to continue.</p>
+          <label for="username">Username</label>
+          <input id="username" name="username" autocomplete="username" required>
+          <label for="password">Password</label>
+          <div class="password-control">
+            <input id="password" name="password" type="password" autocomplete="current-password" required>
+            <button class="password-toggle" type="button" data-password-toggle="password" aria-label="Show password" aria-pressed="false">Show</button>
+          </div>
+          <label class="remember-label"><input id="remember-me" type="checkbox" checked> Remember me</label>
+          <button class="button button-primary full-width" type="submit">Continue</button>
+          <button id="show-register" class="button button-quiet full-width" type="button">Create a new account</button>
+          <p id="login-error" class="error-message" role="alert" hidden></p>
+        </form>
+        <form id="register-form" class="panel login-panel" hidden>
+          <h2>Create your workspace</h2>
+          <p class="muted">Your wallets and activity will be private to your account.</p>
+          <label for="register-name">Full name</label>
+          <input id="register-name" name="name" type="text" autocomplete="name" maxlength="100" required>
+          <label for="register-email">Email</label>
+          <input id="register-email" name="email" type="email" autocomplete="email" maxlength="254" required>
+          <label for="register-password">Password</label>
+          <div class="password-control">
+            <input id="register-password" name="password" type="password" autocomplete="new-password" minlength="8" required>
+            <button class="password-toggle" type="button" data-password-toggle="register-password" aria-label="Show password" aria-pressed="false">Show</button>
+          </div>
+          <label for="register-primary-currency">Primary currency</label>
+          <select id="register-primary-currency" name="primaryCurrency">
+            <option>USD</option><option>PKR</option><option>EUR</option><option>GBP</option><option>AED</option><option>SAR</option>
+          </select>
+          <label for="register-main-wallet-name">Main Wallet name</label>
+          <input id="register-main-wallet-name" name="mainWalletName" value="Main Wallet" maxlength="100" required>
+          <label class="remember-label"><input id="register-remember-me" type="checkbox" checked> Remember me</label>
+          <button class="button button-primary full-width" type="submit">Create account</button>
+          <button id="show-login" class="button button-quiet full-width" type="button">Back to sign in</button>
+          <p id="register-error" class="error-message" role="alert" hidden></p>
+        </form>
+      </section>
+
+      <section id="dashboard-view" hidden>
+        <div class="dashboard-layout">
+          <aside class="dashboard-sidebar" aria-label="Dashboard navigation">
+            <p class="eyebrow">JUMP TO</p>
+            <nav class="dashboard-nav">
+              <button class="dashboard-nav-link" type="button" data-target="wallet-section">Overview / Wallets</button>
+              <button class="dashboard-nav-link" type="button" data-target="transactions-module">Transactions</button>
+              <button class="dashboard-nav-link" type="button" data-target="statements-section">Statements &amp; Month Close</button>
+              <button class="dashboard-nav-link" type="button" data-target="currency-section">Currency &amp; Exchange Rates</button>
+              <button class="dashboard-nav-link" type="button" data-target="budgets-section">Budgets &amp; Recurring</button>
+              <button class="dashboard-nav-link" type="button" data-target="goals-debts-section">Goals &amp; Debts</button>
+              <button class="dashboard-nav-link" type="button" data-target="investments-section">Investments</button>
+              <button class="dashboard-nav-link" type="button" data-target="tax-section">Tax Reporting</button>
+              <button class="dashboard-nav-link" type="button" data-target="reconciliation-section">Reconciliation &amp; CSV Import</button>
+              <button class="dashboard-nav-link" type="button" data-target="forecast-section">Cash-Flow Forecast</button>
+              <button class="dashboard-nav-link" type="button" data-target="auditor-section">Ledger &amp; Controls / Audit Review</button>
+              <button class="dashboard-nav-link" type="button" data-target="owner-tools">Recovery Tools</button>
+            </nav>
+          </aside>
+          <div class="dashboard-content">
+        <div class="page-heading">
+          <div>
+            <p class="eyebrow">HOUSEHOLD OVERVIEW</p>
+            <h1>Good finances start with <em>clarity.</em></h1>
+          </div>
+          <p id="welcome-copy" class="muted"></p>
+        </div>
+        <div id="error-banner" class="error-banner" role="alert" hidden></div>
+        <section id="onboarding-panel" class="panel onboarding-panel" hidden>
+          <div class="section-heading">
+            <div><p class="eyebrow">GETTING STARTED</p><h2>Your first steps</h2></div>
+            <button id="dismiss-onboarding" class="button button-quiet" type="button">Dismiss checklist</button>
+          </div>
+          <ol>
+            <li><a href="#transactions-module">Add money to your Main Wallet</a></li>
+            <li><a href="#operations-section">Create a wallet or budget</a></li>
+            <li><a href="#transactions-module">Record your first transaction or transfer</a></li>
+          </ol>
+        </section>
+        <section id="wallet-section" class="section-block">
+          <div class="section-heading"><div><p class="eyebrow">YOUR ACCOUNTS</p><h2>Wallets</h2></div></div>
+          <div id="wallet-list" class="wallet-grid"></div>
+          <form id="workspace-settings-form" class="panel form-panel workspace-settings">
+            <p class="eyebrow">WORKSPACE PREFERENCES</p><h3>Primary wallet &amp; currency</h3>
+            <label for="workspace-base-currency">Workspace base currency</label>
+            <select id="workspace-base-currency" name="baseCurrency">
+              <option>USD</option><option>PKR</option><option>EUR</option><option>GBP</option><option>AED</option><option>SAR</option>
+            </select>
+            <label for="primary-wallet-select">Primary wallet</label><select id="primary-wallet-select" name="primaryWalletId" required></select>
+            <label for="primary-wallet-name">Primary wallet name</label><input id="primary-wallet-name" name="primaryWalletName" maxlength="100" required>
+            <button class="button button-secondary" type="submit">Save wallet settings</button>
+            <p class="muted">Changing your primary wallet does not alter existing ledger entries.</p>
+          </form>
+        </section>
+        <section id="transactions-module" class="module-section">
+        <section id="operations-section" class="content-grid">
+          <form id="transaction-form" class="panel form-panel">
+            <p class="eyebrow">RECORD ACTIVITY</p><h2>New transaction</h2>
+            <label for="transaction-kind">Type</label>
+            <select id="transaction-kind" name="kind"><option value="expense">Expense</option><option value="split">Split expense</option><option value="income">Income</option><option value="deposit">Add money (deposit)</option><option value="transfer">Transfer</option></select>
+            <div id="single-wallet-fields">
+              <label for="wallet-select">Wallet</label><select id="wallet-select" name="walletId" required></select>
+            </div>
+            <div id="expense-category-field">
+              <label id="transaction-category-label" for="transaction-category">Expense category</label>
+              <input id="transaction-category" name="category" list="budget-category-options" maxlength="100" required>
+              <datalist id="budget-category-options"></datalist>
+            </div>
+            <div id="transfer-fields" hidden>
+              <label for="from-wallet">From wallet</label><select id="from-wallet" name="fromWalletId"></select>
+              <label for="to-wallet">To wallet</label><select id="to-wallet" name="toWalletId"></select>
+            </div>
+            <div id="split-fields" hidden>
+              <label for="split-category-one">Split category one</label><input id="split-category-one" maxlength="100">
+              <label for="split-amount-one">Category one amount</label><input id="split-amount-one" type="number" min="0.01" step="0.01">
+              <label for="split-category-two">Split category two</label><input id="split-category-two" maxlength="100">
+              <label for="split-amount-two">Category two amount</label><input id="split-amount-two" type="number" min="0.01" step="0.01">
+            </div>
+            <div id="amount-field"><label for="amount">Amount (major currency units)</label><input id="amount" name="amount" type="number" min="0.01" step="0.01" required></div>
+            <label for="description">Description</label><input id="description" name="description" maxlength="200" required>
+            <label for="occurred-at">Date and time</label><input id="occurred-at" name="occurredAt" type="datetime-local" required>
+            <button class="button button-primary" type="submit">Post to ledger</button>
+          </form>
+          <form id="wallet-form" class="panel form-panel">
+            <p class="eyebrow">ORGANIZE MONEY</p><h2>Add wallet</h2>
+            <label for="wallet-name">Wallet name</label><input id="wallet-name" name="name" maxlength="100" required>
+            <label for="wallet-currency">ISO 4217 currency code</label><input id="wallet-currency" name="currency" list="iso-currency-list" value="USD" pattern="[A-Z]{3}" maxlength="3" required>
+            <button class="button button-secondary" type="submit">Create wallet</button>
+          </form>
+          <datalist id="iso-currency-list"></datalist>
+        </section>
+        <section id="transaction-section" class="section-block">
+          <div class="section-heading"><div><p class="eyebrow">RECENT ACTIVITY</p><h2>Transactions</h2></div>
+            <div class="filters"><label class="sr-only" for="search-transactions">Search transactions</label><input id="search-transactions" type="search" placeholder="Search descriptions"><label class="sr-only" for="kind-filter">Filter by type</label><select id="kind-filter"><option value="">All types</option><option value="income">Income</option><option value="expense">Expense</option><option value="transfer">Transfer</option></select></div>
+          </div>
+          <div class="table-wrap"><table><thead><tr><th scope="col">Date</th><th scope="col">Description</th><th scope="col">Type</th><th scope="col">Category</th><th scope="col" class="align-right">Amount</th><th scope="col">Actions</th></tr></thead><tbody id="transaction-list"></tbody></table></div>
+        </section>
+        </section>
+        <section id="statements-section" class="section-block">
+          <div class="section-heading"><div><p class="eyebrow">PERIOD REVIEW</p><h2>Financial statements</h2></div></div>
+          <form id="statement-form" class="panel form-panel">
+            <label for="statement-month">Statement month</label><input id="statement-month" type="month" required>
+            <button class="button button-primary" type="submit">Generate statements</button>
+            <p id="statement-status" class="muted" role="status" aria-live="polite"></p>
+          </form>
+          <div id="statement-output" class="content-grid domain-grid" aria-live="polite"></div>
+          <div id="month-controls" class="panel form-panel" hidden>
+            <p class="eyebrow">ACCOUNT OWNER</p><h3>Month close controls</h3>
+            <div class="form-actions">
+              <button id="close-month-button" class="button button-secondary" type="button">Close selected month</button>
+              <button id="reopen-month-button" class="button button-quiet" type="button">Reopen selected month</button>
+            </div>
+            <label for="reopen-reason">Reason for reopening</label>
+            <textarea id="reopen-reason" minlength="10" maxlength="500" required></textarea>
+            <h4>Closed months</h4><div id="closed-month-list" class="domain-list" aria-live="polite"></div>
+          </div>
+        </section>
+        <section id="domain-section" class="section-block">
+          <section id="currency-section" class="module-section">
+          <div class="section-heading"><div><p class="eyebrow">HOUSEHOLD PLANNING</p><h2>Money tools</h2></div></div>
+          <div class="content-grid">
+            <form id="conversion-form" class="panel form-panel">
+              <p class="eyebrow">LIVE EXCHANGE RATES</p><h2>Convert between wallets</h2>
+              <label for="conversion-source">From wallet</label><select id="conversion-source" required></select>
+              <label for="conversion-target">To currency</label><select id="conversion-target" required></select>
+              <label for="conversion-amount">Amount (major currency units)</label><input id="conversion-amount" type="number" min="0.01" step="0.01" required>
+              <label for="conversion-rate">Target units per source unit</label><input id="conversion-rate" type="number" min="0.00000001" max="10000" step="0.00000001" required>
+              <p id="conversion-rate-status" class="muted" aria-live="polite"></p>
+              <p id="conversion-preview" class="muted" aria-live="polite"></p>
+              <label for="conversion-date">Transaction date and time</label><input id="conversion-date" type="datetime-local" required>
+              <label for="conversion-description">Description</label><input id="conversion-description" maxlength="200" required>
+              <button class="button button-primary" type="submit">Convert and post</button>
+              <p id="conversion-result" class="muted" aria-live="polite"></p>
+            </form>
+            <form id="rate-form" class="panel form-panel" hidden>
+              <p class="eyebrow">ACCOUNT OWNER</p><h2>Add dated rate</h2>
+              <label for="rate-from">From currency</label><input id="rate-from" list="iso-currency-list" value="USD" pattern="[A-Z]{3}" maxlength="3" required>
+              <label for="rate-to">To currency</label><input id="rate-to" list="iso-currency-list" value="EUR" pattern="[A-Z]{3}" maxlength="3" required>
+              <label for="rate-value">Target units per source unit</label><input id="rate-value" type="number" min="0.00000001" max="10000" step="0.00000001" required>
+              <label for="rate-date">Effective date</label><input id="rate-date" type="date" required>
+              <button class="button button-secondary" type="submit">Save rate</button>
+            </form>
+          </div>
+          <div class="panel domain-panel">
+            <div class="section-heading"><div><p class="eyebrow">HISTORICAL SNAPSHOTS</p><h3>Exchange rates</h3></div></div>
+            <div id="rate-list" class="domain-list" aria-live="polite"></div>
+          </div>
+          </section>
+
+          <section id="budgets-section" class="module-section">
+          <div class="content-grid domain-grid">
+            <form id="recurring-form" class="panel form-panel">
+              <p class="eyebrow">AUTOMATED LEDGER</p><h2 id="recurring-form-title">New recurring rule</h2>
+              <label for="recurring-name">Rule name</label><input id="recurring-name" maxlength="100" required>
+              <label for="recurring-kind">Transaction type</label><select id="recurring-kind"><option value="expense">Expense</option><option value="income">Income</option></select>
+              <label for="recurring-wallet">Wallet</label><select id="recurring-wallet" required></select>
+              <label for="recurring-amount">Amount (major currency units)</label><input id="recurring-amount" type="number" min="0.01" step="0.01" required>
+              <label for="recurring-description">Description</label><input id="recurring-description" maxlength="200" required>
+              <label for="recurring-frequency">Frequency</label><select id="recurring-frequency"><option value="monthly">Monthly</option><option value="weekly">Weekly</option><option value="daily">Daily</option></select>
+              <label for="recurring-start">Start date</label><input id="recurring-start" type="date" required>
+              <label for="recurring-end">End date (optional)</label><input id="recurring-end" type="date">
+              <div class="form-actions"><button class="button button-primary" type="submit">Save rule</button><button id="recurring-cancel-edit" class="button button-quiet" type="button" hidden>Cancel edit</button></div>
+            </form>
+            <div class="panel form-panel">
+              <div class="section-heading"><div><p class="eyebrow">NEXT OCCURRENCES</p><h2>Recurring rules</h2></div><button id="run-recurring-button" class="button button-secondary" type="button">Run due rules</button></div>
+              <label for="recurring-search">Search recurring rules</label><input id="recurring-search" type="search" placeholder="Name or description">
+              <div id="recurring-list" class="domain-list" aria-live="polite"></div>
+              <p id="recurring-preview" class="muted" aria-live="polite"></p>
+            </div>
+          </div>
+
+          <div class="content-grid domain-grid">
+            <form id="envelope-form" class="panel form-panel">
+              <p class="eyebrow">CATEGORY LIMITS</p><h2 id="envelope-form-title">New budget envelope</h2>
+              <label for="envelope-name">Envelope name</label><input id="envelope-name" maxlength="100" required>
+              <label for="envelope-category">Expense category</label><input id="envelope-category" maxlength="100" required>
+              <label for="envelope-period">Budget month</label><input id="envelope-period" type="month" required>
+              <label for="envelope-currency">ISO 4217 currency code</label><input id="envelope-currency" list="iso-currency-list" value="USD" pattern="[A-Z]{3}" maxlength="3" required>
+              <label for="envelope-limit">Limit (major currency units)</label><input id="envelope-limit" type="number" min="0.01" step="0.01" required>
+              <div class="form-actions"><button class="button button-primary" type="submit">Save envelope</button><button id="envelope-cancel-edit" class="button button-quiet" type="button" hidden>Cancel edit</button></div>
+            </form>
+            <div class="panel form-panel">
+              <div class="section-heading"><div><p class="eyebrow">ACTUALS FROM LEDGER</p><h2>Budget envelopes</h2></div></div>
+              <div class="filters"><label class="sr-only" for="envelope-search">Search envelopes</label><input id="envelope-search" type="search" placeholder="Search category or name"><label class="sr-only" for="envelope-period-filter">Filter by month</label><input id="envelope-period-filter" type="month"></div>
+              <div id="envelope-list" class="domain-list" aria-live="polite"></div>
+            </div>
+          </div>
+          </section>
+
+          <section id="goals-debts-section" class="module-section">
+          <div class="content-grid domain-grid">
+            <form id="goal-form" class="panel form-panel">
+              <p class="eyebrow">SAVE WITH PURPOSE</p><h2>Create savings goal</h2>
+              <label for="goal-name">Goal name</label><input id="goal-name" maxlength="100" required>
+              <label for="goal-target">Target (major currency units)</label><input id="goal-target" type="number" min="0.01" step="0.01" required>
+              <label for="goal-currency">ISO 4217 currency code</label><input id="goal-currency" list="iso-currency-list" value="USD" pattern="[A-Z]{3}" maxlength="3" required>
+              <label for="goal-date">Target date (optional)</label><input id="goal-date" type="date">
+              <button class="button button-primary" type="submit">Create goal</button>
+            </form>
+            <div class="panel form-panel">
+              <div class="section-heading"><div><p class="eyebrow">LEDGER-BACKED PROGRESS</p><h2>Savings goals</h2></div></div>
+              <div id="goal-list" class="domain-list" aria-live="polite"></div>
+              <form id="goal-movement-form">
+                <h3>Move goal funds</h3>
+                <label for="goal-select">Savings goal</label><select id="goal-select" required></select>
+                <label for="goal-wallet">Wallet</label><select id="goal-wallet" required></select>
+                <label for="goal-movement-kind">Movement</label><select id="goal-movement-kind"><option value="contributions">Contribute</option><option value="withdrawals">Withdraw</option></select>
+                <label for="goal-movement-amount">Amount (major currency units)</label><input id="goal-movement-amount" type="number" min="0.01" step="0.01" required>
+                <button class="button button-secondary" type="submit">Post movement</button>
+              </form>
+            </div>
+          </div>
+
+          <div class="content-grid domain-grid">
+            <form id="debt-form" class="panel form-panel">
+              <p class="eyebrow">PAYDOWN PLANNING</p><h2>Record a debt</h2>
+              <label for="debt-name">Debt name</label><input id="debt-name" maxlength="100" required>
+              <label for="debt-principal">Principal (major currency units)</label><input id="debt-principal" type="number" min="0.01" step="0.01" required>
+              <label for="debt-rate">Annual interest rate (%)</label><input id="debt-rate" type="number" min="0" max="1000" step="0.01" value="0" required>
+              <label for="debt-term">Term (months)</label><input id="debt-term" type="number" min="1" max="600" step="1" required>
+              <label for="debt-wallet">Proceeds wallet</label><select id="debt-wallet" required></select>
+              <label for="debt-start-date">Origination date</label><input id="debt-start-date" type="date" required>
+              <button class="button button-primary" type="submit">Create amortization schedule</button>
+            </form>
+            <div class="panel form-panel">
+              <div class="section-heading"><div><p class="eyebrow">PRINCIPAL AND INTEREST</p><h2>Debts</h2></div></div>
+              <label for="debt-search">Search debts</label><input id="debt-search" type="search" placeholder="Debt name">
+              <div id="debt-list" class="domain-list" aria-live="polite"></div>
+            </div>
+          </div>
+          <div id="debt-schedule-panel" class="panel domain-panel" hidden>
+            <div class="section-heading"><div><p class="eyebrow">INSTALLMENT DETAILS</p><h2 id="debt-schedule-title">Amortization schedule</h2></div></div>
+            <div id="debt-schedule" class="table-wrap" aria-live="polite"></div>
+          </div>
+          </section>
+
+          <section id="investments-section" class="module-section">
+          <div class="content-grid domain-grid">
+            <form id="investment-form" class="panel form-panel">
+              <p class="eyebrow">SIMULATED PORTFOLIO</p><h2>Buy investment</h2>
+              <label for="investment-name">Holding name</label><input id="investment-name" maxlength="100" required>
+              <label for="investment-symbol">Ticker / symbol</label><input id="investment-symbol" maxlength="12" pattern="[A-Za-z0-9.-]{1,12}" required>
+              <label for="investment-wallet">Funding wallet</label><select id="investment-wallet" required></select>
+              <label for="investment-units">Units (up to 6 decimals)</label><input id="investment-units" type="number" min="0.000001" step="0.000001" required>
+              <label for="investment-price">Unit price (major currency units)</label><input id="investment-price" type="number" min="0.01" step="0.01" required>
+              <label for="investment-date">Purchase date and time</label><input id="investment-date" type="datetime-local" required>
+              <button class="button button-primary" type="submit">Post purchase</button>
+            </form>
+            <div class="panel form-panel">
+              <h2>Investment holdings</h2>
+              <div id="investment-list" class="domain-list" aria-live="polite"></div>
+            </div>
+          </div>
+          <div class="content-grid domain-grid">
+            <form id="investment-price-form" class="panel form-panel">
+              <h3>Record simulated price</h3>
+              <label for="investment-price-holding">Holding</label><select id="investment-price-holding" required></select>
+              <label for="investment-price-update">New unit price</label><input id="investment-price-update" type="number" min="0.01" step="0.01" required>
+              <label for="investment-price-date">Effective date</label><input id="investment-price-date" type="date" required>
+              <button class="button button-secondary" type="submit">Save price snapshot</button>
+              <p id="investment-price-status" class="muted" role="status" aria-live="polite"></p>
+            </form>
+            <form id="investment-sale-form" class="panel form-panel">
+              <h3>Sell investment units</h3>
+              <label for="investment-sale-holding">Holding</label><select id="investment-sale-holding" required></select>
+              <label for="investment-sale-units">Units to sell</label><input id="investment-sale-units" type="number" min="0.000001" step="0.000001" required>
+              <label for="investment-sale-price">Sale unit price</label><input id="investment-sale-price" type="number" min="0.01" step="0.01" required>
+              <label for="investment-sale-date">Sale date and time</label><input id="investment-sale-date" type="datetime-local" required>
+              <button class="button button-secondary" type="submit">Post sale</button>
+            </form>
+          </div>
+          </section>
+
+          <section id="tax-section" class="module-section">
+          <div class="content-grid domain-grid">
+            <form id="tax-map-form" class="panel form-panel">
+              <p class="eyebrow">TAX CATEGORY MAPPING</p><h2>Map category to tax bucket</h2>
+              <label for="tax-category">Ledger category</label><input id="tax-category" maxlength="100" required>
+              <label for="tax-bucket">Tax bucket</label>
+              <select id="tax-bucket">
+                <option value="deductible_expense">Deductible expense</option>
+                <option value="non_deductible_expense">Non-deductible expense</option>
+                <option value="taxable_income">Taxable income</option>
+                <option value="tax_exempt_income">Tax-exempt income</option>
+              </select>
+              <button class="button button-secondary" type="submit">Save mapping</button>
+            </form>
+            <form id="tax-summary-form" class="panel form-panel">
+              <p class="eyebrow">TAX REPORTING</p><h2>Tax category summary</h2>
+              <label for="tax-summary-month">Summary month</label><input id="tax-summary-month" type="month" required>
+              <button class="button button-primary" type="submit">Generate tax summary</button>
+              <div id="tax-summary" class="domain-list" aria-live="polite"></div>
+              <h3>Current mappings</h3><div id="tax-mapping-list" class="domain-list" aria-live="polite"></div>
+            </form>
+          </div>
+          </section>
+
+          <section id="reconciliation-section" class="module-section">
+          <div class="content-grid domain-grid">
+            <form id="bank-import-form" class="panel form-panel">
+              <p class="eyebrow">STATEMENT RECONCILIATION</p><h2>Import bank CSV</h2>
+              <label for="bank-wallet">Wallet</label><select id="bank-wallet" required></select>
+              <label class="button button-quiet file-button" for="bank-csv-file">Choose CSV file</label>
+              <input id="bank-csv-file" type="file" accept=".csv,text/csv">
+              <label for="bank-csv">Paste CSV statement</label>
+              <textarea id="bank-csv" rows="8" maxlength="1000000" placeholder="date,description,amount,currency&#10;2026-01-15,Example deposit,25.00,USD" required></textarea>
+              <p class="muted">Use date,description,amount,currency. Positive values are deposits; negative values are withdrawals.</p>
+              <button class="button button-primary" type="submit">Import and detect duplicates</button>
+              <p id="bank-import-result" class="muted" role="status" aria-live="polite"></p>
+            </form>
+            <div class="panel form-panel">
+              <div class="section-heading"><div><p class="eyebrow">MATCHED · TRANSFER · UNMATCHED</p><h2>Reconciliation lines</h2></div></div>
+              <h3>Recent imports</h3><div id="bank-import-list" class="domain-list" aria-live="polite"></div>
+              <div class="filters">
+                <label class="sr-only" for="bank-line-search">Search statement lines</label><input id="bank-line-search" type="search" placeholder="Search descriptions or dates">
+                <label class="sr-only" for="bank-line-status">Filter statement lines</label>
+                <select id="bank-line-status"><option value="">All statuses</option><option value="unmatched">Unmatched</option><option value="matched">Matched</option><option value="transfer">Transfer</option><option value="duplicate">Duplicate</option></select>
+              </div>
+              <div id="bank-line-list" class="domain-list" aria-live="polite"></div>
+            </div>
+          </div>
+          </section>
+
+          <section id="forecast-section" class="module-section">
+          <form id="forecast-form" class="panel form-panel">
+            <p class="eyebrow">SCENARIO PLANNING</p><h2>Cash-flow forecast</h2>
+            <div class="content-grid forecast-controls">
+              <div><label for="forecast-horizon">Projection horizon</label><select id="forecast-horizon"><option value="30">30 days</option><option value="60">60 days</option><option value="90" selected>90 days</option><option value="365">365 days (about 12 months)</option></select></div>
+              <div><label for="forecast-income">Recurring income assumption (%)</label><input id="forecast-income" type="number" min="0" max="200" step="0.1" value="100"></div>
+              <div><label for="forecast-expense">Recurring expense assumption (%)</label><input id="forecast-expense" type="number" min="0" max="200" step="0.1" value="100"></div>
+              <div><label for="forecast-debt">Debt payments assumption (%)</label><input id="forecast-debt" type="number" min="0" max="200" step="0.1" value="100"></div>
+              <div><label for="forecast-budget">Budget spend assumption (%)</label><input id="forecast-budget" type="number" min="0" max="200" step="0.1" value="100"></div>
+              <div><label for="forecast-goals">Goal funding assumption (%)</label><input id="forecast-goals" type="number" min="0" max="200" step="0.1" value="100"></div>
+            </div>
+            <button class="button button-primary" type="submit">Run forecast</button>
+            <div id="forecast-results" class="domain-list" aria-live="polite"></div>
+          </form>
+          </section>
+        </section>
+        <section id="auditor-section" class="section-block" hidden>
+          <div class="section-heading"><div><p class="eyebrow">READ-ONLY REVIEW</p><h2>Ledger and controls</h2></div><button id="reconcile-button" class="button button-secondary" type="button">Run reconciliation</button></div>
+          <p id="reconciliation-status" class="muted"></p>
+          <div class="table-wrap"><table><thead><tr><th scope="col">Date</th><th scope="col">Transaction</th><th scope="col">Account</th><th scope="col" class="align-right">Debit</th><th scope="col" class="align-right">Credit</th></tr></thead><tbody id="ledger-list"></tbody></table></div>
+          <h3>Audit history</h3><div id="audit-list" class="audit-list"></div>
+        </section>
+        <section id="owner-tools" class="panel owner-tools" hidden>
+          <div><p class="eyebrow">ACCOUNT OWNER</p><h2>Recovery tools</h2><p class="muted">Download a verified snapshot or restore a valid snapshot.</p></div>
+          <button id="backup-button" class="button button-secondary" type="button">Download backup</button>
+          <label class="button button-quiet file-button" for="restore-file">Restore backup</label><input id="restore-file" type="file" accept="application/json" hidden>
+        </section>
+          </div>
+        </div>
+      </section>
+      <footer><span>Household Ledger</span><span>Balanced by design · Your data stays local</span></footer>
+    </main>
+  </body>
+</html>
